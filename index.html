@@ -24,8 +24,11 @@ button.danger{background:#fef2f2;border-color:#fecaca;color:#b91c1c}button.small
 ul{list-style:none;margin:8px 0 0;padding:0}li.item{display:flex;align-items:center;gap:6px;background:#f8fafc;border:1px solid #e2e8f0;border-radius:8px;padding:6px;margin-bottom:6px;font-size:13px;cursor:pointer}
 li.item span.dot{width:12px;height:12px;border-radius:4px;flex:none;border:1px solid #0003}li.item .grow{flex:1}li.item button{width:auto}
 #stage{background:#fff;border:1px solid #e2e8f0;border-radius:12px;padding:12px;min-height:600px}
-#svgWrap{background:#f8fafc;border:1px dashed #cbd5e1;border-radius:8px;overflow:auto}
-svg{display:block;margin:0 auto;touch-action:pan-y;user-select:none;-webkit-user-select:none;width:100%;height:auto;max-width:640px}
+#svgWrap{background:#f8fafc;border:1px dashed #cbd5e1;border-radius:8px;overflow:auto;touch-action:pan-x pan-y;-webkit-overflow-scrolling:touch}
+.zoombar{display:flex;gap:6px;align-items:center;margin-bottom:8px;flex-wrap:wrap}
+.zoombar button{width:auto;min-height:36px;padding:6px 12px;font-weight:700}
+.zoombar span{font-size:12px;color:#64748b;flex:1}
+svg{display:block;margin:0 auto;touch-action:pan-x pan-y;user-select:none;-webkit-user-select:none;width:100%;height:auto;max-width:640px}
 svg g[data-i]{touch-action:none;cursor:move}
 #glWrap{border:1px dashed #cbd5e1;border-radius:8px;overflow:hidden;position:relative;background:#0b1220}
 #gl{display:block;width:100%;height:600px}
@@ -41,6 +44,7 @@ svg g[data-i]{touch-action:none;cursor:move}
 @media(max-width:950px){
   .wrap{padding:8px;gap:8px}
   #stage{padding:8px;min-height:0}
+  #svgWrap{max-height:70vh}
   #gl{height:clamp(320px,58vh,600px)}
   #glBar{position:static;margin-bottom:8px}
   #glBar button{flex:1 1 auto}
@@ -111,7 +115,7 @@ svg g[data-i]{touch-action:none;cursor:move}
   </div>
 </div>
 <div id="stage">
-  <div id="view2d"><div id="svgWrap"><svg id="svg" width="640" height="640"></svg></div></div>
+  <div id="view2d"><div class="zoombar"><button onclick="zoomSvg(-0.5)" title="Diminuir planta">−</button><button onclick="zoomSvg(0.5)" title="Ampliar planta">+</button><button onclick="fitSvg()">Ajustar à tela</button><span>Amplie com + e arraste a planta para ver o restante. Arraste um móvel para mover o móvel.</span></div><div id="svgWrap"><svg id="svg" width="640" height="640"></svg></div></div>
   <div id="view3d" style="display:none"><div id="glWrap"><div id="glBar">
     <button onclick="setCam('persp')">Perspectiva</button><button onclick="setCam('top')">Topo</button><button onclick="setCam('in')">Passeio interno</button>
     <button onclick="toggleGhost()" id="ghostBtn">Paredes: solidas</button>
@@ -219,6 +223,25 @@ function listAll(){
 }
 function rectsOverlap(a,b){ return a.x<b.x+b.w&&a.x+a.w>b.x&&a.y<b.y+b.h&&a.y+a.h>b.y; }
 
+let svgZoom=0; // 0 = ajustar a tela; >0 = fator de zoom da planta 2D
+function applySvgZoom(){
+  const svg=document.getElementById('svg'), wrap=document.getElementById('svgWrap');
+  if(!svg||!wrap) return;
+  const W=parseFloat(svg.getAttribute('width'))||640;
+  if(svgZoom<=0){ svg.style.width='100%'; svg.style.maxWidth=W+'px'; }
+  else { svg.style.width=(W*svgZoom)+'px'; svg.style.maxWidth='none'; }
+}
+function zoomSvg(d){
+  const svg=document.getElementById('svg'), wrap=document.getElementById('svgWrap');
+  const W=parseFloat(svg.getAttribute('width'))||640;
+  const cur=svgZoom<=0 ? Math.min(1,wrap.clientWidth/W) : svgZoom;
+  svgZoom=Math.min(3,Math.max(0.5,Math.round((cur+d)*10)/10));
+  applySvgZoom();
+  // Centraliza a planta ampliada no meio da area visivel
+  wrap.scrollLeft=Math.max(0,(svg.getBoundingClientRect().width-wrap.clientWidth)/2);
+  wrap.scrollTop=Math.max(0,(svg.getBoundingClientRect().height-wrap.clientHeight)/2);
+}
+function fitSvg(){ svgZoom=0; applySvgZoom(); const wrap=document.getElementById('svgWrap'); if(wrap){wrap.scrollLeft=0;wrap.scrollTop=0;} }
 function draw2d(){
   const svg=document.getElementById('svg'), r=S().room, RW=r.w, RH=r.h, pad=70, maxPx=620;
   const s=Math.min((maxPx-pad*2)/RW,(maxPx-pad*2)/RH), W=RW*s+pad*2, H=RH*s+pad*2;
@@ -262,6 +285,7 @@ function draw2d(){
     draw2d(); });
   svg.addEventListener('pointerup',()=>{ if(drag){drag=null;refresh();} });
   svg.addEventListener('click',e=>{ if(!e.target.closest('g[data-i]')){ window.PLAN.sel=-1; refresh(); } });
+  applySvgZoom();
 }
 function refresh(light){ listAll(); draw2d(); window.PLAN.emit(); }
 function showView(which){
