@@ -1,7 +1,7 @@
 # HISTORICO — Planejador de Comodos (Oblíquo Studio)
 
 Arquivo de continuidade: quem abrir este repositorio em outro PC comeca aqui.
-Ultima atualizacao: 14/09/2026.
+Ultima atualizacao: 06/12/2026.
 
 ## 1. O que e
 
@@ -76,6 +76,7 @@ antes de comprar/mandar fazer os moveis.
     prateleiras, gavetas, portas), cabecalho completo (Quantidade, Comprimento, Largura,
     Funcao, Fita C1/C2, Fita L1/L2, Complemento), separacao por TAB e sem aspas.
 33. **Fix do bloco duplicado** que quebrava o JS na funcao exportXLS (commit 8f67d9d).
+34. **Otimização mobile (06/12/2026)**: no celular a planta aparece primeiro (controles abaixo), header fixo com abas 2D/3D, inputs com fonte 16px e altura mínima 44px (sem zoom do iOS ao digitar), botões com alvo de toque maior, SVG 2D responsivo (largura 100%, sem rolagem horizontal) com arraste corrigido para a escala exibida, canvas 3D com altura `clamp(320px, 58vh, 600px)` e `resize()` lendo a altura real do canvas, barra do 3D fora do canvas no celular, painel de edição do móvel em 3 colunas (antes 6) e `row3` em 2 colunas. Desktop/Electron sem mudança de layout.
 
 ## 4. Estrutura dos arquivos
 
@@ -154,3 +155,4 @@ Rodar no site (Vercel): o repo e estatico, `index.html` na raiz ja e o site.
 | 14/09/2026 | Vercel | Exportacao XLS do plano de corte (1 linha por peca, cabecalho completo, sem Material/Girar, colunas corretas). |
 | 14/09/2026 | Vercel | Remocao de bloco duplicado que quebrava o JS na funcao exportXLS. |
 | 10/11/2026 | PC Eduarda | Repo clonado, dependencias instaladas (npm install + install.js do Electron) e app verificado abrindo sem erro. `historico.md` atualizado e workflow de commit+push documentado. |
+| 06/12/2026 | Vercel | Otimização mobile: planta primeiro no celular, toques 44px, fonte 16px, SVG 2D responsivo com arraste corrigido, 3D com altura responsiva. `historico.md` atualizado. |
